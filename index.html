@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0d1117">
+  <title>Echo's Workshop</title>
+  <link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+
+  <!-- WELCOME SCREEN (first visit) -->
+  <div class="screen" id="screen-welcome">
+    <div class="welcome-echo">🐘</div>
+    <div class="welcome-logo">ECHO'S<br>WORKSHOP</div>
+    <div class="welcome-sub">LITERACY TRAINING HQ</div>
+    <div class="welcome-desc">
+      Echo the inventor-elephant needs your help!<br><br>
+      <strong>Decode words. Zap sight words. Build sentences.</strong><br><br>
+      Complete missions to level up and earn coins!
+    </div>
+    <button class="btn-primary btn-large" onclick="startApp()">START MISSION ▶</button>
+    <div style="font-size:0.7rem; color:var(--text2); margin-top:8px;">
+      Your progress saves automatically.
+    </div>
+  </div>
+
+  <!-- HUB SCREEN -->
+  <div class="screen" id="screen-hub"></div>
+
+  <!-- GAME SCREENS -->
+  <div class="screen" id="screen-zapper"></div>
+  <div class="screen" id="screen-builder"></div>
+  <div class="screen" id="screen-phonics"></div>
+  <div class="screen" id="screen-sentence"></div>
+
+  <!-- PROGRESS SCREEN -->
+  <div class="screen" id="screen-progress"></div>
+
+  <!-- Load order matters: data → engine → games → hub -->
+  <script src="src/data.js"></script>
+  <script src="src/engine.js"></script>
+  <script src="src/games/sightwords.js"></script>
+  <script src="src/games/wordbuilder.js"></script>
+  <script src="src/games/phonics.js"></script>
+  <script src="src/games/sentencebuilder.js"></script>
+  <script src="src/hub.js"></script>
+
+  <script>
+    function startApp() {
+      // Update streak
+      const today = new Date().toDateString();
+      if (engine.state.lastPlayed !== today) {
+        const yesterday = new Date(Date.now() - 86400000).toDateString();
+        if (engine.state.lastPlayed === yesterday) {
+          engine.state.streakDays++;
+        } else if (engine.state.lastPlayed !== today) {
+          engine.state.streakDays = 1;
+        }
+        engine.state.lastPlayed = today;
+        engine.saveState();
+      }
+      renderHub();
+    }
+
+    // On load: show welcome if first visit, otherwise go straight to hub
+    window.addEventListener('load', () => {
+      const isReturn = engine.state.gamesPlayed > 0;
+      if (isReturn) {
+        startApp();
+      } else {
+        engine.showScreen('screen-welcome');
+      }
+    });
+
+    // Prevent rubber-band scrolling on iOS in game screens
+    document.addEventListener('touchmove', (e) => {
+      if (e.target.closest('.zapper-arena, .builder-tiles, .sentence-tiles-area')) {
+        // allow scroll in tile areas
+      } else {
+        e.preventDefault();
+      }
+    }, { passive: false });
+  </script>
+</body>
+</html>
